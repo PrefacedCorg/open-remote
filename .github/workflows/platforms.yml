@@ -8,6 +8,11 @@ on:
   pull_request:
     types: [labeled]
   workflow_dispatch:
+    inputs:
+      windows_only:
+        description: 'Build only Windows (skip Linux, macOS, iOS, Android)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -96,10 +101,18 @@ jobs:
           Set-Location apps/openremote
           flutter build windows --release --no-pub
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload the portable Windows build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: OpenRemote-windows-x64
+          path: apps/openremote/build/windows/x64/runner/Release
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
 
   linux:
     name: Linux
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'build-platforms'
+    if: ${{ (github.event_name != 'workflow_dispatch' || !inputs.windows_only) && (github.event_name == 'workflow_dispatch' || github.event.label.name == 'build-platforms') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -132,7 +145,7 @@ jobs:
 
   macos:
     name: macOS
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'build-platforms'
+    if: ${{ (github.event_name != 'workflow_dispatch' || !inputs.windows_only) && (github.event_name == 'workflow_dispatch' || github.event.label.name == 'build-platforms') }}
     # Arm runners are often unavailable. This one builds the same universal app.
     runs-on: macos-26-intel
     timeout-minutes: 45
@@ -161,7 +174,7 @@ jobs:
 
   ios:
     name: iOS
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'build-platforms'
+    if: ${{ (github.event_name != 'workflow_dispatch' || !inputs.windows_only) && (github.event_name == 'workflow_dispatch' || github.event.label.name == 'build-platforms') }}
     runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
@@ -189,7 +202,7 @@ jobs:
 
   android:
     name: Android
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'build-platforms'
+    if: ${{ (github.event_name != 'workflow_dispatch' || !inputs.windows_only) && (github.event_name == 'workflow_dispatch' || github.event.label.name == 'build-platforms') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

@@ -82,14 +82,17 @@ class ORThemeAccess {
 
   /// Background for the main content pane on desktop.
   ///
-  /// Only Windows 11 with Mica active returns a translucent layer of
-  /// [ORColors.background] (~40% of the backdrop shows through), so solid
-  /// [ORColors.surface] cards and rows stay readable above it. macOS
+  /// Only Windows 11 with Mica active returns a translucent layer over the
+  /// backdrop. Dark mode keeps the tint light so Mica stays visible; light
+  /// mode uses a translucent surface so the pane stays brighter than the
+  /// Mica sidebar and white cards keep their hierarchy. macOS
   /// vibrancy/Liquid Glass, Linux and non-Mica Windows keep the opaque
   /// [ORColors.surface].
   Color get contentSurface {
     if (!platform.micaBackdrop) return colors.surface;
-    return colors.background.withValues(alpha: 0.60);
+    return colors.isDark
+        ? colors.background.withValues(alpha: 0.25)
+        : colors.surface.withValues(alpha: 0.50);
   }
 
   /// Background painted by a desktop page inside [ORAdaptiveScaffold].

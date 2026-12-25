@@ -71,9 +71,12 @@ void main() {
           ? ORColors.dark(ORAccent.blue)
           : ORColors.light(ORAccent.blue);
       final (content, page) = await read(mica, brightness);
+      final expected = brightness == Brightness.dark
+          ? colors.background.withValues(alpha: 0.25)
+          : colors.surface.withValues(alpha: 0.50);
+      expect(content, expected, reason: '$brightness');
+      expect(content.a, greaterThan(0), reason: '$brightness');
       expect(content.a, lessThan(1), reason: '$brightness');
-      expect(content.a, greaterThan(0.5), reason: '$brightness');
-      expect(content, colors.background.withValues(alpha: 0.60), reason: '$brightness');
       expect(page, Colors.transparent, reason: '$brightness');
     }
 
